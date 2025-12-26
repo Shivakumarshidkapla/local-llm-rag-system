@@ -1,0 +1,59 @@
+Topic: PHP SQL Injection Secure Coding Rules
+
+Rule: Always use prepared statements with bound parameters
+Risk:
+Directly concatenating user input into SQL queries allows SQL injection.
+
+Bad Example:
+$sql = "SELECT * FROM users WHERE email = '" . $_POST['email'] . "'";
+
+Good Example:
+$stmt = $pdo->prepare("SELECT * FROM users WHERE email = :email");
+$stmt->execute(['email' => $_POST['email']]);
+
+Rule: Never trust input from $_GET, $_POST, $_COOKIE, $_REQUEST
+Risk:
+User-controlled inputs can manipulate queries.
+
+Bad Example:
+$id = $_GET['id'];
+$query = "DELETE FROM users WHERE id = $id";
+
+Good Example:
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+Rule: Disable emulated prepares when possible
+Risk:
+PDO emulation can reintroduce SQL injection risk.
+
+Good Example:
+$pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+
+Rule: Do not pass raw input to LIMIT or ORDER BY
+Risk:
+Attackers can modify query logic.
+
+Bad Example:
+$query = "SELECT * FROM logs ORDER BY " . $_GET['sort'];
+
+Good Example:
+$allowed = ['date', 'severity'];
+$sort = in_array($_GET['sort'], $allowed, true) ? $_GET['sort'] : 'date';
+
+Rule: Validate integer parameters before query execution
+Risk:
+Type juggling allows injection via strings.
+
+Bad Example:
+$query = "SELECT * FROM users WHERE id = $id";
+
+Good Example:
+if (!is_int($id)) return;
+
+Rule: Use least-privilege DB accounts
+Risk:
+Compromise leads to full DB takeover.
+
+Recommendation:
+Application user must not have DROP or ALTER privileges.
+

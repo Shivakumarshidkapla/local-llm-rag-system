@@ -1,0 +1,174 @@
+========================================
+Topic: PHP Array Best Practices & Security
+========================================
+
+Purpose:
+This document defines secure coding rules for PHP arrays.
+It is intended for use with Retrieval-Augmented Generation (RAG)
+to identify vulnerabilities, weak coding standards, and provide fixes.
+
+========================================
+Rule 1: Avoid extract() on user input
+========================================
+Risk:
+extract() can overwrite existing variables and cause security issues.
+
+Bad Example:
+extract($_POST);
+
+Good Example:
+$username = $_POST['username'] ?? null;
+
+========================================
+Rule 2: Do not merge user input with trusted arrays
+========================================
+Risk:
+User input may override trusted configuration values.
+
+Bad Example:
+$config = array_merge($defaultConfig, $_GET);
+
+Good Example:
+$config = $defaultConfig;
+$config['theme'] = $_GET['theme'] ?? 'light';
+
+========================================
+Rule 3: Always validate array keys from user input
+========================================
+Risk:
+Unvalidated keys can manipulate application logic.
+
+Bad Example:
+$value = $_POST[$key];
+
+Good Example:
+$allowedKeys = ['username', 'email'];
+$value = in_array($key, $allowedKeys, true) ? $_POST[$key] : null;
+
+========================================
+Rule 4: Check array key existence before access
+========================================
+Risk:
+Accessing undefined keys leads to unreliable logic.
+
+Bad Example:
+$email = $_POST['email'];
+
+Good Example:
+$email = $_POST['email'] ?? null;
+
+========================================
+Rule 5: Do not trust nested user input arrays blindly
+========================================
+Risk:
+Nested arrays may contain unexpected malicious structures.
+
+Bad Example:
+$role = $_POST['user']['role'];
+
+Good Example:
+$role = isset($_POST['user']['role']) ? $_POST['user']['role'] : 'user';
+
+========================================
+Rule 6: Avoid using user input as array indexes
+========================================
+Risk:
+User-controlled indexes can alter application behavior.
+
+Bad Example:
+$status = $statuses[$_GET['type']];
+
+Good Example:
+$type = $_GET['type'] ?? '';
+$status = $statuses[$type] ?? 'inactive';
+
+========================================
+Rule 7: Do not mix indexed and associative arrays unintentionally
+========================================
+Risk:
+Mixed arrays cause unpredictable iteration and logic bugs.
+
+Bad Example:
+$data[] = 'admin';
+$data['role'] = 'user';
+
+Good Example:
+$data = [
+    'role' => 'user'
+];
+
+========================================
+Rule 8: Avoid overwriting arrays using user input
+========================================
+Risk:
+User input may replace trusted data structures.
+
+Bad Example:
+$settings = $_POST['settings'];
+
+Good Example:
+$settings = $defaultSettings;
+if (isset($_POST['settings']['theme'])) {
+    $settings['theme'] = $_POST['settings']['theme'];
+}
+
+========================================
+Rule 9: Use strict comparisons for array values
+========================================
+Risk:
+Loose comparisons enable type juggling attacks.
+
+Bad Example:
+if ($roles[$i] == 'admin') {
+
+Good Example:
+if ($roles[$i] === 'admin') {
+
+========================================
+Rule 10: Avoid passing user input arrays directly to functions
+========================================
+Risk:
+Functions may process unexpected keys or values.
+
+Bad Example:
+processData($_POST);
+
+Good Example:
+$data = [
+    'username' => $_POST['username'] ?? null
+];
+processData($data);
+
+========================================
+Rule 11: Sanitize array values before storage or output
+========================================
+Risk:
+Unsanitized data may lead to stored XSS.
+
+Bad Example:
+$comments[] = $_POST['comment'];
+
+Good Example:
+$comments[] = htmlspecialchars($_POST['comment'] ?? '', ENT_QUOTES, 'UTF-8');
+
+========================================
+Rule 12: Avoid dynamic variable creation from arrays
+========================================
+Risk:
+Dynamic variables allow attackers to control application state.
+
+Bad Example:
+foreach ($_POST as $key => $value) {
+    $$key = $value;
+}
+
+Good Example:
+$allowed = ['username', 'email'];
+foreach ($allowed as $key) {
+    $data[$key] = $_POST[$key] ?? null;
+}
+
+========================================
+End of Document
+========================================
+

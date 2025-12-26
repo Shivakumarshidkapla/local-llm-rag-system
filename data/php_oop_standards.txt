@@ -1,0 +1,46 @@
+Topic: PHP Object-Oriented Best Practices
+
+Rule: Always declare visibility (public / private / protected)
+Risk:
+Missing visibility reduces encapsulation and makes maintainability harder.
+
+Bad Example:
+class User {
+    function setName($name) { ... }
+}
+
+Good Example:
+class User {
+    public function setName(string $name): void { ... }
+}
+
+Rule: Use type hints and return types
+Risk:
+Weak typing leads to runtime errors.
+
+Bad Example:
+function process($data) { ... }
+
+Good Example:
+function process(array $data): bool { ... }
+
+Rule: Use constructor for dependency injection
+Risk:
+Hardcoding dependencies breaks testability.
+
+Bad Example:
+$this->db = new PDO(...);
+
+Good Example:
+public function __construct(PDO $db) {
+    $this->db = $db;
+}
+
+Rule: Avoid God classes — follow Single Responsibility Principle
+Risk:
+Large classes are error-prone and security-risky.
+
+Rule: Prefer composition over inheritance
+Rule: Avoid static mutable state
+Rule: Always document public APIs with PHPDoc
+

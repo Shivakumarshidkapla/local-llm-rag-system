@@ -1,0 +1,45 @@
+Topic: PHP Error Handling & Exceptions
+
+Rule: Never expose raw error messages to users
+Risk:
+Information disclosure — database paths & stack traces leak.
+
+Bad Example:
+echo $e->getMessage();
+
+Good Example:
+error_log($e->getMessage());
+echo "An internal error occurred.";
+
+Rule: Wrap database calls in try/catch
+Risk:
+Uncaught exceptions cause fatal crashes.
+
+Good Example:
+try {
+    $stmt = $pdo->prepare(...);
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+}
+
+Rule: Always catch specific exception classes
+Risk:
+catch (Exception) hides real issues.
+
+Rule: Use finally for cleanup
+
+Rule: Avoid empty catch blocks
+Risk:
+Silently ignoring failures causes security defects.
+
+Bad Example:
+catch (Exception $e) {}
+
+Good Example:
+catch (Exception $e) {
+    error_log($e->getMessage());
+}
+
+Rule: Never throw generic exceptions in libraries
+Rule: Convert warnings to exceptions in critical systems
+
